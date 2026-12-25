@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>For Amna — Enchanted Garden</title>
+  <style>
+    /* Reset and full-viewport mobile-first layout */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #090e21;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Fullscreen crisp responsive canvas */
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Romantic Floating Love Note Header for Amna */
+    .love-note-wrapper {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      z-index: 20;
+      pointer-events: auto;
+    }
+
+    .love-note-card {
+      position: relative;
+      padding: 14px 18px 14px 18px;
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+      color: #f8fafc;
+      text-align: center;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .love-note-card.day {
+      background: rgba(255, 255, 255, 0.52);
+      border-color: rgba(255, 255, 255, 0.78);
+      color: #1e293b;
+      box-shadow: 0 12px 32px rgba(45, 70, 90, 0.14);
+    }
+
+    .love-note-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      gap: 6px;
+    }
+
+    .love-note-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.18rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .note-toggle-btn {
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.16);
+      color: inherit;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .love-note-card.day .note-toggle-btn {
+      background: rgba(255, 255, 255, 0.65);
+      border-color: rgba(30, 41, 59, 0.12);
+    }
+
+    .note-toggle-btn:active {
+      transform: translateY(-50%) scale(0.9);
+    }
+
+    .love-note-body {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      opacity: 0.92;
+      max-height: 140px;
+      overflow: hidden;
+      transition: max-height 0.4s ease, opacity 0.35s ease, margin-top 0.35s ease;
+    }
+
+    .love-note-card.collapsed {
+      padding: 10px 16px;
+      border-radius: 999px;
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+    .love-note-card.collapsed .love-note-header {
+      padding-right: 30px;
+    }
+
+    .love-note-card.collapsed .love-note-body {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0;
+    }
+
+    /* Compact Glassmorphic Bottom Control Bar */
+    .controls-wrapper {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: calc(100% - 20px);
+      max-width: 460px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.44);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.3);
+      transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    .controls-bar.day {
+      background: rgba(255, 255, 255, 0.56);
+      border-color: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 30px rgba(45, 70, 90, 0.16);
+    }
+
+    .btn {
+      flex: 1 1 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s ease, background 0.25s ease, box-shadow 0.25s ease, color 0.5s ease;
+    }
+
+    .controls-bar.day .btn {
+      color: #1e293b;
+      background: rgba(255, 255, 255, 0.66);
+      border-color: rgba(30, 41, 59, 0.08);
+    }
+
+    .btn:active {
+      transform: scale(0.93);
+    }
+
+    .btn.active {
+      background: rgba(167, 139, 250, 0.45);
+      border-color: rgba(221, 214, 254, 0.65);
+      box-shadow: 0 0 14px rgba(167, 139, 250, 0.35);
+    }
+
+    .controls-bar.day .btn.active {
+      background: rgba(96, 165, 250, 0.34);
+      border-color: rgba(59, 130, 246, 0.45);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.22);
+    }
+
+    /* Extra narrow phone polish */
+    @media (max-width: 390px) {
+      .love-note-title {
+        font-size: 1.05rem;
+      }
+      .love-note-body {
+        font-size: 0.79rem;
+      }
+      .btn {
+        font-size: 0.75rem;
+        padding: 9px 6px;
+        gap: 3px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Main Garden Canvas -->
+  <canvas id="gardenCanvas"></canvas>
+
+  <!-- Romantic Love Note Header for Amna -->
+  <div class="love-note-wrapper">
+    <div id="loveNoteCard" class="love-note-card">
+      <div class="love-note-header">
+        <span class="love-note-title">For Amna ❤️</span>
+        <button id="noteToggleBtn" class="note-toggle-btn" type="button" aria-label="Toggle love note">−</button>
+      </div>
+      <p class="love-note-body">
+        Just like this garden, my love for you blooms brighter every day. Tap anywhere to plant a flower, because you deserve a whole universe of beauty. I love you so much.
+      </p>
+    </div>
+  </div>
+
+  <!-- Floating Bottom Glassmorphic UI -->
+  <div class="controls-wrapper">
+    <div id="controlsBar" class="controls-bar">
+      <button id="plantBtn" class="btn" type="button">🌱 Plant</button>
+      <button id="themeBtn" class="btn" type="button">🌙 Night</button>
+      <button id="rainBtn" class="btn" type="button">🌧️ Rain</button>
+      <button id="clearBtn" class="btn" type="button">✨ Clear</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Enchanted Live Garden for Amna
+     * Pure Canvas 2D, high-DPI mobile-first, zero external dependencies.
+     */
+    (function () {
+      const canvas = document.getElementById('gardenCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const loveNoteCard = document.getElementById('loveNoteCard');
+      const noteToggleBtn = document.getElementById('noteToggleBtn');
+      const controlsBar = document.getElementById('controlsBar');
+      const plantBtn = document.getElementById('plantBtn');
+      const themeBtn = document.getElementById('themeBtn');
+      const rainBtn = document.getElementById('rainBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      // High-DPI responsive canvas state
+      let width = 0;
+      let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Scene state
+      let time = 0;
+      let lastFrameTime = performance.now();
+      let isNight = false;
+      let nightProgress = 0; // 0 = Day, 1 = Night
+      let isRaining = false;
+      let rainIntensity = 0; // 0 = Dry, 1 = Raining
+
+      // Entity pools
+      let flowers = [];
+      let grassBlades = [];
+      let stars = [];
+      let clouds = [];
+      let fireflies = [];
+      let butterflies = [];
+      let floatingPetals = [];
+      let tapEffects = []; // Ripples, hearts, sparkles on tap
+      let raindrops = [];
+      let ripples = [];
+
+      // Romantic palettes
+      const PALETTES = [
+        { outer: '#fda4af', inner: '#e11d48', mid: '#fb7185', center: '#fef08a', core: '#d97706' }, // Rose
+        { outer: '#f9a8d4', inner: '#db2777', mid: '#f472b6', center: '#fef9c3', core: '#f59e0b' }, // Peony Pink
+        { outer: '#e9d5ff', inner: '#9333ea', mid: '#c084fc', center: '#fef08a', core: '#ca8a04' }, // Lavender
+        { outer: '#fde68a', inner: '#d97706', mid: '#fbbf24', center: '#fef3c7', core: '#92400e' }, // Golden Sun
+        { outer: '#ffedd5', inner: '#ea580c', mid: '#fb923c', center: '#fef08a', core: '#9a3412' }, // Peach Coral
+        { outer: '#bae6fd', inner: '#0284c7', mid: '#38bdf8', center: '#fef9c3', core: '#eab308' }, // Sky Lily
+        { outer: '#ffffff', inner: '#e2e8f0', mid: '#f1f5f9', center: '#fde047', core: '#d97706' }  // Daisy White
+      ];
+
+      const FLOWER_TYPES = ['rose', 'daisy', 'tulip', 'glow'];
+
+      const rand = (min, max) => Math.random() * (max - min) + min;
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+      function lerpColor(hex1, hex2, t) {
+        const c1 = parseInt(hex1.slice(1), 16);
+        const c2 = parseInt(hex2.slice(1), 16);
+        const r = Math.round(lerp((c1 >> 16) & 255, (c2 >> 16) & 255, t));
+        const g = Math.round(lerp((c1 >> 8) & 255, (c2 >> 8) & 255, t));
+        const b = Math.round(lerp(c1 & 255, c2 & 255, t));
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      // Natural curved ground contour
+      function getGroundY(x) {
+        const base = height * 0.79;
+        const wave1 = Math.sin((x / Math.max(width, 1)) * Math.PI * 1.45 + 0.35) * (height * 0.024);
+        const wave2 = Math.cos((x / Math.max(width, 1)) * Math.PI * 2.9) * (height * 0.008);
+        return base + wave1 + wave2;
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initStars();
+        initClouds();
+        initGrass();
+        initFireflies();
+        initButterflies();
+        initFloatingPetals();
+        initRaindrops();
+
+        for (const f of flowers) {
+          f.x = f.xRatio * width;
+          f.baseY = getGroundY(f.x) + f.yOffset;
+        }
+      }
+
+      function initStars() {
+        const count = Math.min(140, Math.floor((width * height) / 6000));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * (height * 0.68),
+            r: rand(0.6, 2.1),
+            phase: rand(0, Math.PI * 2),
+            speed: rand(0.8, 2.4)
+          });
+        }
+      }
+
+      function initClouds() {
+        clouds = [];
+        const count = Math.max(4, Math.floor(width / 240));
+        for (let i = 0; i < count; i++) {
+          clouds.push({
+            x: rand(0, width),
+            y: rand(height * 0.14, height * 0.38),
+            scale: rand(0.6, 1.25),
+            speed: rand(5, 14)
+          });
+        }
+      }
+
+      function initGrass() {
+        grassBlades = [];
+        const spacing = width < 520 ? 6 : 8;
+        const count = Math.ceil(width / spacing) + 4;
+        for (let i = 0; i < count; i++) {
+          const x = i * spacing + rand(-3, 3);
+          const groundY = getGroundY(x);
+          grassBlades.push({
+            x,
+            y: groundY + rand(0, height * 0.24),
+            h: rand(20, 56),
+            curve: rand(-14, 14),
+            phase: rand(0, Math.PI * 2),
+            layer: Math.random() < 0.45 ? 'front' : 'back'
+          });
+        }
+      }
+
+      function initFireflies() {
+        const count = width < 520 ? 22 : 34;
+        fireflies = [];
+        for (let i = 0; i < count; i++) {
+          fireflies.push({
+            x: rand(0, width),
+            y: rand(height * 0.32, height * 0.9),
+            vx: rand(-14, 14),
+            vy: rand(-9, 9),
+            r: rand(1.6, 3.2),
+            phase: rand(0, Math.PI * 2),
+            pulseSpeed: rand(1.5, 3.2)
+          });
+        }
+      }
+
+      function initButterflies() {
+        const count = width < 520 ? 4 : 6;
+        butterflies = [];
+        const colors = ['#f9a8d4', '#fde047', '#bae6fd', '#ddd6fe'];
+        for (let i = 0; i < count; i++) {
+          butterflies.push({
+            x: rand(0, width),
+            y: rand(height * 0.35, height * 0.72),
+            vx: rand(-18, 18),
+            vy: rand(-10, 10),
+            size: rand(5, 8.5),
+            color: colors[i % colors.length],
+            phase: rand(0, Math.PI * 2)
+          });
+        }
+      }
+
+      function initFloatingPetals() {
+        const count = width < 520 ? 12 : 18;
+        floatingPetals = [];
+        for (let i = 0; i < count; i++) {
+          floatingPetals.push({
+            x: rand(0, width),
+            y: rand(-height * 0.2, height),
+            size: rand(3.5, 6.5),
+            speedY: rand(16, 32),
+            drift: rand(-12, 16),
+            phase: rand(0, Math.PI * 2),
+            rot: rand(0, Math.PI * 2),
+            rotSpeed: rand(-1.5, 1.5),
+            color: Math.random() < 0.5 ? '#fbcfe8' : '#fde68a'
+          });
+        }
+      }
+
+      function initRaindrops() {
+        const count = width < 520 ? 90 : 150;
+        raindrops = [];
+        for (let i = 0; i < count; i++) {
+          raindrops.push({
+            x: rand(-60, width + 80),
+            y: rand(-height, height),
+            len: rand(12, 24),
+            speed: rand(400, 580),
+            alpha: rand(0.28, 0.55)
+          });
+        }
+      }
+
+      // Create subtle floating hearts & sparkles when tapping to plant
+      function spawnTapEffect(x, y) {
+        tapEffects.push({
+          type: 'ripple',
+          x,
+          y,
+          r: 4,
+          alpha: 0.75
+        });
+        const count = 4;
+        for (let i = 0; i < count; i++) {
+          tapEffects.push({
+            type: i % 2 === 0 ? 'heart' : 'sparkle',
+            x: x + rand(-16, 16),
+            y: y + rand(-10, 6),
+            vy: rand(-48, -26),
+            vx: rand(-14, 14),
+            size: rand(6, 11),
+            alpha: 1,
+            color: i % 2 === 0 ? '#fb7185' : '#fef08a'
+          });
+        }
+      }
+
+      // Create a rich procedural flower
+      function createFlower(x, instant = false) {
+        const clampedX = clamp(
+          typeof x === 'number' ? x : rand(width * 0.1, width * 0.9),
+          24,
+          width - 24
+        );
+        const yOffset = rand(-2, 18);
+        const type = FLOWER_TYPES[Math.floor(Math.random() * FLOWER_TYPES.length)];
+        const palette = type === 'daisy'
+          ? PALETTES[6]
+          : PALETTES[Math.floor(Math.random() * (PALETTES.length - 1))];
+
+        const stemHeight = rand(height * 0.16, height * 0.34);
+        const maxRadius = rand(18, 32) * (width < 480 ? 0.86 : 1);
+
+        flowers.push({
+          type,
+          x: clampedX,
+          xRatio: clampedX / Math.max(width, 1),
+          yOffset,
+          baseY: getGroundY(clampedX) + yOffset,
+          stemHeight,
+          curveDir: rand(-1, 1) * rand(14, 36),
+          phase: rand(0, Math.PI * 2),
+          swayAmp: rand(0.7, 1.35),
+          palette,
+          petalCount: type === 'daisy' ? Math.floor(rand(10, 14)) : Math.floor(rand(6, 10)),
+          maxRadius,
+          growth: instant ? rand(0.65, 1.0) : 0,
+          bloom: instant ? rand(0.55, 1.0) : 0,
+          growSpeed: rand(0.45, 0.72),
+          bloomSpeed: rand(0.52, 0.82),
+          leafHeight1: rand(0.30, 0.46),
+          leafHeight2: rand(0.52, 0.70),
+          leafSide: Math.random() < 0.5 ? 1 : -1,
+          rotation: rand(0, Math.PI * 2),
+          dewAngle: rand(0, Math.PI * 2)
+        });
+
+        if (flowers.length > 70) {
+          flowers.shift();
+        }
+      }
+
+      function seedInitialGarden() {
+        flowers = [];
+        const spots = [0.14, 0.27, 0.41, 0.55, 0.69, 0.84];
+        spots.forEach((ratio) => {
+          createFlower(width * ratio + rand(-14, 14), true);
+        });
+      }
+
+      function syncThemeUI() {
+        if (isNight) {
+          loveNoteCard.classList.remove('day');
+          controlsBar.classList.remove('day');
+          themeBtn.classList.add('active');
+          themeBtn.textContent = '☀️ Day';
+        } else {
+          loveNoteCard.classList.add('day');
+          controlsBar.classList.add('day');
+          themeBtn.classList.remove('active');
+          themeBtn.textContent = '🌙 Night';
+        }
+      }
+
+      function drawSky() {
+        const topColor = lerpColor('#60a5fa', '#070b1a', nightProgress);
+        const midColor = lerpColor('#bae6fd', '#131d3b', nightProgress);
+        const botColor = lerpColor('#fef3c7', '#263358', nightProgress);
+
+        const grad = ctx.createLinearGradient(0, 0, 0, height * 0.85);
+        grad.addColorStop(0, topColor);
+        grad.addColorStop(0.55, midColor);
+        grad.addColorStop(1, botColor);
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      function drawStars() {
+        if (nightProgress <= 0.02) return;
+        for (const s of stars) {
+          const twinkle = 0.5 + 0.5 * Math.sin(time * s.speed + s.phase);
+          ctx.fillStyle = `rgba(255, 252, 235, ${nightProgress * twinkle})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawCelestials() {
+        const sunX = width * 0.78;
+        const sunY = lerp(height * 0.25, height * 0.55, nightProgress);
+        const sunAlpha = clamp(1 - nightProgress * 1.4, 0, 1);
+
+        if (sunAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = sunAlpha;
+          const glow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 130);
+          glow.addColorStop(0, 'rgba(255, 247, 194, 0.96)');
+          glow.addColorStop(0.35, 'rgba(253, 224, 71, 0.36)');
+          glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 130, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const moonX = width * 0.22;
+        const moonY = lerp(height * 0.52, height * 0.24, nightProgress);
+        const moonAlpha = clamp((nightProgress - 0.15) * 1.3, 0, 1);
+
+        if (moonAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = moonAlpha;
+          const halo = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 100);
+          halo.addColorStop(0, 'rgba(224, 242, 254, 0.45)');
+          halo.addColorStop(1, 'rgba(224, 242, 254, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 100, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 24, 0.35 * Math.PI, 1.85 * Math.PI, false);
+          ctx.arc(moonX + 9, moonY - 4, 20, 1.85 * Math.PI, 0.35 * Math.PI, true);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawClouds(dt) {
+        const cloudAlpha = lerp(0.72, 0.12, nightProgress);
+        const cloudColor = lerpColor('#ffffff', '#64748b', nightProgress);
+
+        ctx.save();
+        ctx.fillStyle = cloudColor;
+        ctx.globalAlpha = cloudAlpha;
+
+        for (const c of clouds) {
+          c.x += c.speed * dt;
+          if (c.x > width + 140) c.x = -140;
+
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.arc(22, -10, 28, 0, Math.PI * 2);
+          ctx.arc(50, -2, 22, 0, Math.PI * 2);
+          ctx.arc(24, 8, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawHills() {
+        // Distant misty hill
+        ctx.fillStyle = lerpColor('#86efac', '#16293d', nightProgress);
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        for (let x = 0; x <= width; x += 24) {
+          const y = height * 0.66 + Math.sin(x * 0.004 + 0.8) * 28 + Math.cos(x * 0.008) * 12;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mid rolling hill
+        ctx.fillStyle = lerpColor('#4ade80', '#12242c', nightProgress);
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        for (let x = 0; x <= width; x += 24) {
+          const y = height * 0.72 + Math.sin(x * 0.0055 + 2.4) * 22 + Math.cos(x * 0.011) * 9;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Foreground garden bed
+        const bedGrad = ctx.createLinearGradient(0, height * 0.76, 0, height);
+        bedGrad.addColorStop(0, lerpColor('#22c55e', '#102124', nightProgress));
+        bedGrad.addColorStop(0.55, lerpColor('#15803d', '#0b181b', nightProgress));
+        bedGrad.addColorStop(1, lerpColor('#14532d', '#070f12', nightProgress));
+
+        ctx.fillStyle = bedGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        for (let x = 0; x <= width; x += 18) {
+          ctx.lineTo(x, getGroundY(x));
+        }
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawGrass(layer) {
+        const baseColor = lerpColor('#16a34a', '#132a2c', nightProgress);
+        const tipColor = lerpColor('#4ade80', '#1e4242', nightProgress);
+
+        for (const g of grassBlades) {
+          if (g.layer !== layer) continue;
+          const sway = Math.sin(time * 1.85 + g.phase) * (5 + rainIntensity * 3.5);
+          const tipX = g.x + g.curve + sway;
+          const tipY = g.y - g.h;
+
+          const grad = ctx.createLinearGradient(g.x, g.y, tipX, tipY);
+          grad.addColorStop(0, baseColor);
+          grad.addColorStop(1, tipColor);
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = layer === 'front' ? 2.3 : 1.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(g.x, g.y);
+          ctx.quadraticCurveTo(g.x + g.curve * 0.35 + sway * 0.4, g.y - g.h * 0.55, tipX, tipY);
+          ctx.stroke();
+        }
+      }
+
+      // Draw veined organic leaf
+      function drawLeaf(x, y, angle, size) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        const grad = ctx.createLinearGradient(0, 0, size, 0);
+        grad.addColorStop(0, lerpColor('#15803d', '#14332f', nightProgress));
+        grad.addColorStop(1, lerpColor('#4ade80', '#23594a', nightProgress));
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(size * 0.5, -size * 0.45, size, 0);
+        ctx.quadraticCurveTo(size * 0.5, size * 0.45, 0, 0);
+        ctx.fill();
+
+        // Subtle center vein
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.lineTo(size * 0.82, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw flower head based on variety
+      function drawFlowerHead(f, radius) {
+        // Soft night glow for all flowers (stronger on 'glow' type)
+        const glowBoost = f.type === 'glow' ? 0.95 : 0.65;
+        if (nightProgress > 0.08 || f.type === 'glow') {
+          const glowAlpha = f.type === 'glow' ? Math.max(0.28, nightProgress * glowBoost) : nightProgress * glowBoost;
+          const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, radius * 1.85);
+          glow.addColorStop(0, f.palette.outer + '55');
+          glow.addColorStop(1, f.palette.outer + '00');
+          ctx.save();
+          ctx.globalAlpha = glowAlpha;
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 1.85, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (f.type === 'tulip') {
+          // Cup-shaped layered tulip/lily petals
+          for (let i = -1; i <= 1; i++) {
+            ctx.save();
+            ctx.rotate(i * 0.28);
+            const g = ctx.createLinearGradient(0, 0, 0, -radius * 1.25);
+            g.addColorStop(0, f.palette.inner);
+            g.addColorStop(1, f.palette.outer);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(0, radius * 0.2);
+            ctx.quadraticCurveTo(-radius * 0.55, -radius * 0.45, 0, -radius * 1.22);
+            ctx.quadraticCurveTo(radius * 0.55, -radius * 0.45, 0, radius * 0.2);
+            ctx.fill();
+            ctx.restore();
+          }
+          return;
+        }
+
+        // Rose / Peony / Daisy / Glow multi-layered blooms
+        const layers = f.type === 'rose' ? 2 : 1;
+        for (let l = 0; l < layers; l++) {
+          const count = f.petalCount - l * 2;
+          const scale = l === 0 ? 1 : 0.66;
+          const angleStep = (Math.PI * 2) / count;
+
+          for (let i = 0; i < count; i++) {
+            ctx.save();
+            ctx.rotate(i * angleStep + l * 0.35);
+
+            const pLen = (f.type === 'daisy' ? 1.15 : 0.95) * radius * scale;
+            const pWid = (f.type === 'daisy' ? 0.24 : 0.42) * radius * scale;
+
+            const pGrad = ctx.createRadialGradient(0, -pLen * 0.25, 1, 0, -pLen * 0.55, pLen * 0.85);
+            pGrad.addColorStop(0, l === 0 ? f.palette.inner : f.palette.mid);
+            pGrad.addColorStop(1, f.palette.outer);
+
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.ellipse(0, -pLen * 0.55, pWid, pLen * 0.58, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Center disc with golden gradient
+        const cRadius = radius * (f.type === 'daisy' ? 0.32 : 0.28);
+        const cGrad = ctx.createRadialGradient(-cRadius * 0.25, -cRadius * 0.25, 1, 0, 0, cRadius);
+        cGrad.addColorStop(0, f.palette.center);
+        cGrad.addColorStop(1, f.palette.core);
+
+        ctx.fillStyle = cGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, cRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tiny dew drop sparkle
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.beginPath();
+        ctx.arc(Math.cos(f.dewAngle) * radius * 0.42, Math.sin(f.dewAngle) * radius * 0.42, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawFlowers(dt) {
+        flowers.sort((a, b) => a.baseY - b.baseY);
+
+        for (const f of flowers) {
+          if (f.growth < 1) {
+            f.growth = Math.min(1, f.growth + dt * f.growSpeed);
+          } else if (f.bloom < 1) {
+            f.bloom = Math.min(1, f.bloom + dt * f.bloomSpeed);
+          }
+
+          const easeGrow = 1 - Math.pow(1 - f.growth, 3);
+          const easeBloom = 1 - Math.pow(1 - f.bloom, 3);
+
+          const wind = Math.sin(time * 1.65 + f.phase) * (8 + rainIntensity * 4) * f.swayAmp * easeGrow;
+          const h = f.stemHeight * easeGrow;
+
+          const startX = f.x;
+          const startY = f.baseY;
+          const ctrlX = startX + f.curveDir * 0.55 + wind * 0.4;
+          const ctrlY = startY - h * 0.55;
+          const endX = startX + f.curveDir * 0.3 + wind;
+          const endY = startY - h;
+
+          // Stem
+          ctx.strokeStyle = lerpColor('#16a34a', '#1b433a', nightProgress);
+          ctx.lineWidth = Math.max(2.2, f.maxRadius * 0.12);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+          ctx.stroke();
+
+          const qPoint = (t) => {
+            const inv = 1 - t;
+            return {
+              x: inv * inv * startX + 2 * inv * t * ctrlX + t * t * endX,
+              y: inv * inv * startY + 2 * inv * t * ctrlY + t * t * endY
+            };
+          };
+
+          // Veined leaves
+          if (easeGrow > 0.32) {
+            const lScale = clamp((easeGrow - 0.32) / 0.68, 0, 1);
+            const p1 = qPoint(f.leafHeight1);
+            drawLeaf(p1.x, p1.y, f.leafSide * 0.65 - Math.PI * 0.15, 22 * lScale);
+
+            if (easeGrow > 0.52) {
+              const p2 = qPoint(f.leafHeight2);
+              const lScale2 = clamp((easeGrow - 0.52) / 0.48, 0, 1);
+              drawLeaf(p2.x, p2.y, -f.leafSide * 0.65 - Math.PI * 0.85, 19 * lScale2);
+            }
+          }
+
+          if (easeBloom > 0.01) {
+            const radius = f.maxRadius * easeBloom;
+            ctx.save();
+            ctx.translate(endX, endY);
+            ctx.rotate(f.type === 'tulip' ? wind * 0.025 : f.rotation + Math.sin(time * 0.9 + f.phase) * 0.06);
+            drawFlowerHead(f, radius);
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawButterflies(dt) {
+        const dayAlpha = clamp(1 - nightProgress * 1.6, 0, 1);
+        if (dayAlpha <= 0.02) return;
+
+        for (const b of butterflies) {
+          b.x += (b.vx + Math.sin(time * 1.4 + b.phase) * 18) * dt;
+          b.y += (b.vy + Math.cos(time * 1.8 + b.phase) * 14) * dt;
+
+          if (b.x < -20) b.x = width + 20;
+          if (b.x > width + 20) b.x = -20;
+          if (b.y < height * 0.25) b.vy = Math.abs(b.vy);
+          if (b.y > height * 0.78) b.vy = -Math.abs(b.vy);
+
+          const flap = Math.abs(Math.sin(time * 12 + b.phase));
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.globalAlpha = dayAlpha * 0.88;
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.ellipse(-b.size * 0.45, 0, b.size * 0.55 * flap, b.size * 0.75, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(b.size * 0.45, 0, b.size * 0.55 * flap, b.size * 0.75, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawFireflies(dt) {
+        if (nightProgress <= 0.05) return;
+
+        for (const f of fireflies) {
+          f.x += (f.vx + Math.sin(time * 0.9 + f.phase) * 10) * dt;
+          f.y += (f.vy + Math.cos(time * 0.7 + f.phase) * 8) * dt;
+
+          if (f.x < -20) f.x = width + 20;
+          if (f.x > width + 20) f.x = -20;
+          if (f.y < height * 0.26) f.vy = Math.abs(f.vy);
+          if (f.y > height * 0.92) f.vy = -Math.abs(f.vy);
+
+          const pulse = 0.4 + 0.6 * Math.abs(Math.sin(time * f.pulseSpeed + f.phase));
+          const alpha = nightProgress * pulse;
+
+          const grad = ctx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, f.r * 5.5);
+          grad.addColorStop(0, `rgba(254, 240, 138, ${alpha})`);
+          grad.addColorStop(0.4, `rgba(250, 204, 21, ${alpha * 0.45})`);
+          grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawFloatingPetals(dt) {
+        ctx.save();
+        for (const p of floatingPetals) {
+          p.y += p.speedY * dt;
+          p.x += (p.drift + Math.sin(time * 1.1 + p.phase) * 18) * dt;
+          p.rot += p.rotSpeed * dt;
+
+          if (p.y > height + 20) {
+            p.y = -20;
+            p.x = rand(0, width);
+          }
+          if (p.x > width + 20) p.x = -20;
+          if (p.x < -20) p.x = width + 20;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = lerp(0.68, 0.35, nightProgress);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawTapEffects(dt) {
+        for (let i = tapEffects.length - 1; i >= 0; i--) {
+          const ef = tapEffects[i];
+          if (ef.type === 'ripple') {
+            ef.r += dt * 70;
+            ef.alpha -= dt * 1.3;
+            if (ef.alpha <= 0) {
+              tapEffects.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.strokeStyle = `rgba(255, 255, 255, ${ef.alpha})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(ef.x, ef.y, ef.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            ef.x += ef.vx * dt;
+            ef.y += ef.vy * dt;
+            ef.alpha -= dt * 0.95;
+            if (ef.alpha <= 0) {
+              tapEffects.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.translate(ef.x, ef.y);
+            ctx.globalAlpha = ef.alpha;
+            ctx.fillStyle = ef.color;
+            if (ef.type === 'heart') {
+              const s = ef.size * 0.5;
+              ctx.beginPath();
+              ctx.moveTo(0, s);
+              ctx.bezierCurveTo(-s * 1.6, -s * 0.2, -s * 0.8, -s * 1.6, 0, -s * 0.5);
+              ctx.bezierCurveTo(s * 0.8, -s * 1.6, s * 1.6, -s * 0.2, 0, s);
+              ctx.fill();
+            } else {
+              const s = ef.size * 0.55;
+              ctx.beginPath();
+              ctx.moveTo(0, -s);
+              ctx.lineTo(s * 0.3, -s * 0.3);
+              ctx.lineTo(s, 0);
+              ctx.lineTo(s * 0.3, s * 0.3);
+              ctx.lineTo(0, s);
+              ctx.lineTo(-s * 0.3, s * 0.3);
+              ctx.lineTo(-s, 0);
+              ctx.lineTo(-s * 0.3, -s * 0.3);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawRain(dt) {
+        if (rainIntensity <= 0.01) return;
+
+        ctx.save();
+        ctx.strokeStyle = lerpColor('#e0f2fe', '#93c5fd', nightProgress);
+        ctx.lineWidth = 1.25;
+        ctx.lineCap = 'round';
+
+        for (const r of raindrops) {
+          r.x -= 68 * dt;
+          r.y += r.speed * dt;
+
+          const groundY = getGroundY(r.x);
+          if (r.y > groundY + rand(0, 60)) {
+            if (Math.random() < 0.24 && ripples.length < 44) {
+              ripples.push({ x: r.x, y: Math.min(r.y, height - 8), r: 1, alpha: 0.48 });
+            }
+            r.x = rand(-40, width + 100);
+            r.y = rand(-120, -10);
+          }
+
+          ctx.globalAlpha = r.alpha * rainIntensity;
+          ctx.beginPath();
+          ctx.moveTo(r.x, r.y);
+          ctx.lineTo(r.x - 4, r.y + r.len);
+          ctx.stroke();
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += dt * 26;
+          rp.alpha -= dt * 0.9;
+          if (rp.alpha <= 0) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = rp.alpha * rainIntensity;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, rp.r * 1.8, rp.r * 0.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function animate(now) {
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = now;
+        time += dt;
+
+        nightProgress = lerp(nightProgress, isNight ? 1 : 0, dt * 2.2);
+        rainIntensity = lerp(rainIntensity, isRaining ? 1 : 0, dt * 2.5);
+
+        ctx.clearRect(0, 0, width, height);
+
+        drawSky();
+        drawStars();
+        drawCelestials();
+        drawClouds(dt);
+        drawHills();
+        drawGrass('back');
+        drawFlowers(dt);
+        drawGrass('front');
+        drawButterflies(dt);
+        drawFireflies(dt);
+        drawFloatingPetals(dt);
+        drawTapEffects(dt);
+        drawRain(dt);
+
+        requestAnimationFrame(animate);
+      }
+
+      // Events
+      window.addEventListener('resize', resize);
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        createFlower(x, false);
+        spawnTapEffect(x, y);
+      });
+
+      noteToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const collapsed = loveNoteCard.classList.toggle('collapsed');
+        noteToggleBtn.textContent = collapsed ? '+' : '−';
+      });
+
+      plantBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const x = rand(width * 0.15, width * 0.85);
+        createFlower(x, false);
+        spawnTapEffect(x, getGroundY(x) - 40);
+      });
+
+      themeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isNight = !isNight;
+        syncThemeUI();
+      });
+
+      rainBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isRaining = !isRaining;
+        rainBtn.classList.toggle('active', isRaining);
+      });
+
+      clearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        flowers = [];
+      });
+
+      // Boot
+      resize();
+      syncThemeUI();
+      seedInitialGarden();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
